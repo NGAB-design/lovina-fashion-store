@@ -1,387 +1,427 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-
-const collections = [
-  {
-    name: "Dresses",
-    image: "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=900&q=85",
-    description: "Modern elegance for every occasion",
-    products: [
-      ["Classic Midi Dress", "$189", "https://images.unsplash.com/photo-1612336307429-8a898d10e223?auto=format&fit=crop&w=900&q=85"],
-      ["Elegant Evening Dress", "$245", "https://images.unsplash.com/photo-1568252542512-9fe8fe9c87bb?auto=format&fit=crop&w=900&q=85"],
-      ["Minimalist Dress", "$175", "https://images.unsplash.com/photo-1582533575066-75bd83ac91de?auto=format&fit=crop&w=900&q=85"],
-      ["Signature Dress", "$220", "https://images.unsplash.com/photo-1562077365-9e9ed7bd25fa?auto=format&fit=crop&w=900&q=85"],
-    ],
-  },
-  {
-    name: "Handbags",
-    image: "https://images.unsplash.com/photo-1597633125184-9fd7e54f0ff7?auto=format&fit=crop&w=900&q=85",
-    description: "Timeless pieces, beautifully carried",
-    products: [
-      ["Everyday Tote", "$295", "https://images.unsplash.com/photo-1606522754091-a3bbf9ad4cb3?auto=format&fit=crop&w=900&q=85"],
-      ["Classic Shoulder Bag", "$325", "https://images.unsplash.com/photo-1612902456551-333ac5afa26e?auto=format&fit=crop&w=900&q=85"],
-      ["Mini Leather Bag", "$265", "https://images.unsplash.com/photo-1598099947145-e85739e7ca28?auto=format&fit=crop&w=900&q=85"],
-      ["Signature Handbag", "$350", "https://images.unsplash.com/photo-1663222695787-855b80d8e2cf?auto=format&fit=crop&w=900&q=85"],
-    ],
-  },
-  {
-    name: "Footwear",
-    image: "https://images.unsplash.com/photo-1573100925118-870b8efc799d?auto=format&fit=crop&w=900&q=85",
-    description: "Refined essentials for every step",
-    products: [
-      ["Classic Heel", "$195", "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&w=900&q=85"],
-      ["Minimal Sandal", "$155", "https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&w=900&q=85"],
-      ["Elegant Flat", "$145", "https://images.unsplash.com/photo-1573100925118-870b8efc799d?auto=format&fit=crop&w=900&q=85"],
-      ["Evening Sandal", "$185", "https://plus.unsplash.com/premium_photo-1661775566620-c8d785b32958?auto=format&fit=crop&w=900&q=85"],
-    ],
-  },
-  {
-    name: "Jewellery",
-    image: "https://images.unsplash.com/photo-1635767798638-3e25273a8236?auto=format&fit=crop&w=900&q=85",
-    description: "The finishing touch to your look",
-    products: [
-      ["Classic Earrings", "$95", "https://images.unsplash.com/photo-1616837874254-8d5aaa63e273?auto=format&fit=crop&w=900&q=85"],
-      ["Signature Necklace", "$125", "https://images.unsplash.com/photo-1633555234047-192d10238f5f?auto=format&fit=crop&w=900&q=85"],
-      ["Elegant Piercing", "$75", "https://images.unsplash.com/photo-1625908733875-efa9c75c084d?auto=format&fit=crop&w=900&q=85"],
-      ["Pearl Necklace", "$145", "https://images.unsplash.com/photo-1601244732063-bcaac519db4f?auto=format&fit=crop&w=900&q=85"],
-    ],
-  },
-  {
-    name: "New Arrivals",
-    image: "https://images.unsplash.com/photo-1765730597284-12e65abf0caa?auto=format&fit=crop&w=900&q=85",
-    description: "Discover the latest from LOVINA",
-    products: [
-      ["New Season Look", "$225", "https://images.unsplash.com/photo-1683743788915-49d3f69ca72c?auto=format&fit=crop&w=900&q=85"],
-      ["Modern Essential", "$175", "https://images.unsplash.com/photo-1731073966743-d280625a31d1?auto=format&fit=crop&w=900&q=85"],
-      ["Signature Accessory", "$115", "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=85"],
-      ["New Classic", "$205", "https://images.unsplash.com/photo-1589363358751-ab05797e5629?auto=format&fit=crop&w=900&q=85"],
-    ],
-  },
-];
-
-const fallbackImage =
-  "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=85";
+import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { categories } from "./data/products";
+import { getCartCount } from "./lib/cart";
 
 export default function Home() {
-  const [intro, setIntro] = useState(true);
-  const [showPromo, setShowPromo] = useState(false);
+  const [introVisible, setIntroVisible] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginMessage, setLoginMessage] = useState("");
+  const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setIntro(false), 3000);
+    const timer = setTimeout(() => setIntroVisible(false), 2200);
+    const updateCount = () => setCartCount(getCartCount());
 
-    if (!sessionStorage.getItem("lovina-promo-seen")) {
-      const promoTimer = window.setTimeout(() => {
-        setShowPromo(true);
-        sessionStorage.setItem("lovina-promo-seen", "yes");
-      }, 4500);
+    updateCount();
+    window.addEventListener("lovina-cart-change", updateCount);
 
-      return () => {
-        window.clearTimeout(timer);
-        window.clearTimeout(promoTimer);
-      };
-    }
-
-    return () => window.clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("lovina-cart-change", updateCount);
+    };
   }, []);
 
+  function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoginMessage(
+      "This is a demo login. Connect an authentication service to enable real accounts."
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-[#faf8f4] text-[#171614]">
+    <main className="min-h-screen bg-[#faf9f6] text-[#29251f]">
 
-      {/* LOVINA INTRO */}
-      {intro && (
+      {/* INTRO */}
+      {introVisible && (
         <div className="intro-screen">
-          <h1 className="intro-brand">LOVINA</h1>
-          <p className="intro-caption">ELEGANCE IS AN ATTITUDE</p>
+          <p>LOVINA</p>
+          <span>EFFORTLESSLY YOURS</span>
         </div>
       )}
 
-      {/* DISCOUNT POPUP */}
-      {showPromo && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-5">
-          <div className="relative w-full max-w-sm bg-[#faf8f4] p-8 text-center">
-            <button
-              onClick={() => setShowPromo(false)}
-              className="absolute right-4 top-3 text-2xl"
-              aria-label="Close promotion"
-            >
-              ×
-            </button>
-            <p className="mb-3 text-xs tracking-[0.3em]">A SPECIAL GIFT</p>
-            <h2 className="mb-3 font-serif text-4xl">Enjoy 15% Off</h2>
-            <p className="mb-5 text-sm text-gray-600">
-              Scan the code for your exclusive LOVINA promotion.
-            </p>
-            <img
-              className="mx-auto mb-4"
-              width="160"
-              height="160"
-              src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=LOVINA15"
-              alt="LOVINA discount QR code"
-            />
-            <p className="mb-5 text-lg font-semibold tracking-widest">LOVINA15</p>
-            <button
-              onClick={() => setShowPromo(false)}
-              className="bg-black px-8 py-3 text-xs tracking-widest text-white"
-            >
-              CONTINUE SHOPPING
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* TOP ANNOUNCEMENT */}
-      <div className="bg-black py-2 text-center text-[10px] tracking-[0.25em] text-white">
-        COMPLIMENTARY SHIPPING ON ORDERS OVER $250
+      {/* ANNOUNCEMENT */}
+      <div className="bg-[#29251f] px-4 py-2 text-center text-[10px] tracking-[3px] text-white">
+        DISCOVER YOUR EVERYDAY ELEGANCE · WELCOME TO LOVINA
       </div>
 
       {/* HEADER */}
-      <header className="sticky top-0 z-40 border-b border-[#e9e4dc] bg-[#faf8f4]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <a href="#" className="font-serif text-3xl tracking-[0.2em]">
-            LOVINA
-          </a>
+      <header className="sticky top-0 z-40 border-b border-[#e9e5de] bg-[#faf9f6]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-[78px] max-w-[1500px] items-center justify-between px-5 md:px-10">
 
-          <nav className="hidden items-center gap-7 text-[10px] tracking-[0.18em] md:flex">
-            {collections.map((collection) => (
-              <a
-                key={collection.name}
-                href={`#${collection.name.toLowerCase().replaceAll(" ", "-")}`}
-                className="transition hover:text-[#a28a65]"
-              >
-                {collection.name.toUpperCase()}
-              </a>
-            ))}
+          <button
+            className="text-2xl md:hidden"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Open menu"
+          >
+            ☰
+          </button>
+
+          <nav className="hidden items-center gap-8 text-[11px] tracking-[2px] md:flex">
+            <a href="#home" className="nav-link">HOME</a>
+            <a href="#shop" className="nav-link">SHOP</a>
+            <a href="#about" className="nav-link">ABOUT</a>
+            <a href="#contact" className="nav-link">CONTACT</a>
           </nav>
 
           <a
-            href="#collections"
-            className="border border-black px-4 py-2 text-[10px] tracking-widest hover:bg-black hover:text-white"
+            href="#home"
+            className="absolute left-1/2 -translate-x-1/2 font-serif text-3xl tracking-[7px] md:text-4xl"
           >
-            EXPLORE
+            LOVINA
           </a>
-        </div>
-      </header>
 
-      {/* CINEMATIC VIDEO HERO */}
-      <section className="relative flex min-h-[650px] items-center justify-center overflow-hidden bg-[#b8aa99] md:min-h-[760px]">
-        <video
-          className="absolute inset-0 h-full w-full object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-          poster={fallbackImage}
-        >
-          <source src="/videos/lovina-fashion.mp4" type="video/mp4" />
-        </video>
-
-        <div className="absolute inset-0 bg-black/30" />
-
-        <div className="relative z-10 max-w-3xl px-6 text-center text-white">
-          <p className="mb-5 text-xs tracking-[0.4em]">
-            THE EUROPEAN STREET EDIT
-          </p>
-          <h1 className="mb-6 font-serif text-6xl md:text-8xl">
-            Effortless<br />Elegance.
-          </h1>
-          <p className="mb-9 text-sm tracking-wider">
-            Discover the beauty of timeless style.
-          </p>
-          <a
-            href="#collections"
-            className="inline-block border border-white px-9 py-4 text-xs tracking-[0.25em] transition hover:bg-white hover:text-black"
-          >
-            DISCOVER LOVINA
-          </a>
-        </div>
-
-        <div className="absolute bottom-7 left-0 right-0 text-center text-[9px] tracking-[0.3em] text-white/80">
-          A NEW EXPRESSION OF ELEGANCE
-        </div>
-      </section>
-
-      {/* INTRODUCTION */}
-      <section className="px-6 py-20 text-center">
-        <p className="mb-4 text-[10px] tracking-[0.35em] text-[#a28a65]">
-          THE LOVINA COLLECTION
-        </p>
-        <h2 className="font-serif text-4xl md:text-5xl">
-          A wardrobe of timeless beauty
-        </h2>
-        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-gray-600">
-          Discover refined essentials and modern classics designed to make
-          every moment feel special.
-        </p>
-      </section>
-
-      {/* COLLECTION CARDS */}
-      <section id="collections" className="mx-auto max-w-7xl px-6 pb-16">
-        <div className="mb-10">
-          <p className="mb-2 text-[10px] tracking-[0.3em] text-[#a28a65]">
-            EXPLORE LOVINA
-          </p>
-          <h2 className="font-serif text-4xl">Our Collections</h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {collections.map((collection) => (
-            <a
-              key={collection.name}
-              href={`#${collection.name.toLowerCase().replaceAll(" ", "-")}`}
-              className="group"
+          <div className="flex items-center gap-5">
+            <button
+              onClick={() => setLoginOpen(true)}
+              className="text-[11px] tracking-[1px] transition hover:text-[#a58a67]"
+              aria-label="Account"
             >
-              <div className="h-[420px] overflow-hidden bg-[#eee9e1]">
-                <img
-                  src={collection.image}
-                  alt={collection.name}
-                  onError={(e) => {
-                    e.currentTarget.src = fallbackImage;
-                  }}
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                />
-              </div>
-              <div className="flex items-center justify-between border-b border-[#ded8cf] py-5">
-                <div>
-                  <h3 className="font-serif text-2xl">{collection.name}</h3>
-                  <p className="mt-1 text-xs text-gray-500">
-                    {collection.description}
-                  </p>
-                </div>
-                <span className="text-xl">↗</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
+              <span className="text-xl">♙</span>
+              <span className="ml-2 hidden sm:inline">ACCOUNT</span>
+            </button>
 
-      {/* PRODUCT SECTIONS */}
-      {collections.map((collection) => (
-        <section
-          key={collection.name}
-          id={collection.name.toLowerCase().replaceAll(" ", "-")}
-          className="mx-auto max-w-7xl scroll-mt-28 px-6 py-16"
-        >
-          <div className="mb-9">
-            <p className="mb-2 text-[10px] tracking-[0.3em] text-[#a28a65]">
-              THE LOVINA EDIT
-            </p>
-            <h2 className="font-serif text-4xl">{collection.name}</h2>
+            <Link
+              href="/cart"
+              className="relative text-[11px] tracking-[1px]"
+              aria-label="Shopping bag"
+            >
+              <span className="text-xl">♧</span>
+              <span className="ml-2 hidden sm:inline">BAG</span>
+              <span className="absolute -right-3 -top-2 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#29251f] px-1 text-[9px] text-white">
+                {cartCount}
+              </span>
+            </Link>
           </div>
+        </div>
 
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-            {collection.products.map((product) => (
-              <article key={product[0]} className="group">
-                <div className="relative aspect-[3/4] overflow-hidden bg-[#eee9e1]">
-                  <img
-                    src={product[2]}
-                    alt={product[0]}
-                    onError={(e) => {
-                      e.currentTarget.src = fallbackImage;
-                    }}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
-                </div>
-                <div className="py-4">
-                  <h3 className="text-sm">{product[0]}</h3>
-                  <p className="mt-2 text-sm text-gray-600">{product[1]}</p>
-                </div>
-              </article>
+        {/* MOBILE MENU */}
+        {mobileMenuOpen && (
+          <div className="border-t border-[#e9e5de] bg-[#faf9f6] px-7 py-6 md:hidden">
+            {["HOME", "SHOP", "ABOUT", "CONTACT"].map((item) => (
+              <a
+                key={item}
+                href={`#${item.toLowerCase()}`}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block border-b border-[#e9e5de] py-4 text-xs tracking-[3px]"
+              >
+                {item}
+              </a>
             ))}
           </div>
-        </section>
-      ))}
+        )}
+      </header>
 
-      {/* BRAND MESSAGE */}
-      <section className="bg-[#eae5dc] px-6 py-24 text-center">
-        <p className="mb-5 text-[10px] tracking-[0.35em] text-[#8e7858]">
-          OUR PHILOSOPHY
+      {/* HERO */}
+      <section
+        id="home"
+        className="hero-section relative flex min-h-[650px] items-center justify-center overflow-hidden md:min-h-[760px]"
+      >
+        <div className="absolute inset-0">
+          <img
+            src="https://media.gettyimages.com/id/2244488655/photo/portrait-of-a-stylish-woman-with-black-hair-posing-in-a-dark-sweater-studio-shot.jpg?s=612x612&w=0&k=20&c=i1R4B-Z51ZWGFoeHjj0B6cizOwDxIvfe_kM3eVLGc80="
+            alt="LOVINA fashion collection"
+            className="h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-black/25" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-3xl px-5 text-center text-white">
+          <p className="mb-6 text-[10px] tracking-[6px] md:text-xs">
+            THE NEW COLLECTION
+          </p>
+
+          <h1 className="hero-title font-serif text-6xl leading-[1.1] md:text-8xl">
+            Elegance in
+            <br />
+            Every Moment.
+          </h1>
+
+          <p className="mx-auto mt-7 max-w-md text-xs leading-7 tracking-[2px] md:text-sm">
+            Discover timeless pieces created for the woman who embraces her
+            own style.
+          </p>
+
+          <a href="#shop" className="hero-button mt-10 inline-block">
+            EXPLORE COLLECTION
+          </a>
+        </div>
+
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-[9px] tracking-[4px] text-white">
+          SCROLL TO DISCOVER
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section id="about" className="px-6 py-24 text-center md:py-32">
+        <p className="mb-5 text-[10px] tracking-[5px] text-[#a58a67]">
+          WELCOME TO LOVINA
         </p>
+
         <h2 className="mx-auto max-w-3xl font-serif text-4xl leading-tight md:text-6xl">
-          Confidence in simplicity. Beauty in every detail.
+          Made for your moments.
+          <br />
+          Designed for your story.
         </h2>
-        <p className="mt-6 text-xs tracking-[0.25em]">THIS IS LOVINA.</p>
+
+        <p className="mx-auto mt-7 max-w-xl text-sm leading-8 text-[#777168]">
+          LOVINA celebrates modern femininity through effortless silhouettes,
+          thoughtful details and timeless everyday fashion.
+        </p>
+      </section>
+
+      {/* SHOP AND CATEGORIES */}
+      <section
+        id="shop"
+        className="mx-auto max-w-[1500px] px-5 pb-24 md:px-10"
+      >
+        <div className="mb-12 text-center">
+          <p className="mb-4 text-[10px] tracking-[5px] text-[#a58a67]">
+            CURATED FOR YOU
+          </p>
+
+          <h2 className="font-serif text-5xl">
+            Discover LOVINA
+          </h2>
+
+          <p className="mt-4 text-xs tracking-[1px] text-[#827b72]">
+            Pieces you'll love, moments you'll remember.
+          </p>
+        </div>
+
+        {/* BIGGER, BOLD BURGUNDY CATEGORIES */}
+        <div className="mx-auto mb-12 flex max-w-5xl flex-wrap items-center justify-center gap-x-10 gap-y-8 md:gap-x-16">
+          {categories.map((category) => (
+            <Link
+              key={category.slug}
+              href={`/category/${category.slug}`}
+              className="group flex flex-col items-center gap-2 font-serif text-xl font-bold tracking-[2px] text-[#722F42] transition-all duration-300 hover:text-[#4b1729] md:text-2xl"
+            >
+              <span>{category.name.toUpperCase()}</span>
+
+              <span className="h-px w-0 bg-[#722F42] transition-all duration-300 group-hover:w-full" />
+            </Link>
+          ))}
+        </div>
+
+        <div className="py-16 text-center">
+          <p className="font-serif text-3xl">
+            Find something beautiful.
+          </p>
+
+          <p className="mt-4 text-xs leading-7 text-[#777168]">
+            Explore our five LOVINA collections and discover your new favourite pieces.
+          </p>
+        </div>
+      </section>
+
+      {/* THE LOVINA WAY */}
+      <section className="grid min-h-[500px] bg-[#eae5dc] md:grid-cols-2">
+        <div className="flex items-center justify-center px-8 py-20 md:px-16">
+          <div className="max-w-md">
+            <p className="mb-5 text-[10px] tracking-[5px] text-[#a58a67]">
+              THE LOVINA WAY
+            </p>
+
+            <h2 className="font-serif text-5xl leading-tight md:text-6xl">
+              Less, but
+              <br />
+              better.
+            </h2>
+
+            <p className="mt-6 text-sm leading-8 text-[#6d675f]">
+              We believe that personal style is about choosing pieces that
+              make you feel confident, comfortable and completely yourself.
+            </p>
+
+            <a href="#shop" className="dark-button mt-8 inline-block">
+              SHOP THE COLLECTION
+            </a>
+          </div>
+        </div>
+
+        <div className="min-h-[400px] overflow-hidden">
+          <img
+            src="https://media.gettyimages.com/id/1330737135/photo/cropped-portrait-of-two-beautiful-young-women-posing-in-studio-against-a-grey-background.jpg?s=612x612&w=0&k=20&c=4M4ZRoRWNFL-JotyiFj45V0WHr6APr_LWcvpKkJRy4g="
+            alt="Fashion editorial"
+            className="h-full w-full object-cover"
+          />
+        </div>
+      </section>
+
+      {/* NEWSLETTER */}
+      <section className="px-6 py-24 text-center">
+        <p className="mb-4 text-[10px] tracking-[5px] text-[#a58a67]">
+          STAY IN THE LOOP
+        </p>
+
+        <h2 className="font-serif text-4xl md:text-5xl">
+          A little LOVINA in your inbox.
+        </h2>
+
+        <p className="mx-auto mt-5 max-w-md text-xs leading-7 text-[#777168]">
+          Discover new arrivals, special updates and a little inspiration.
+        </p>
+
+        <form
+          className="mx-auto mt-9 flex max-w-lg border-b border-[#aaa297]"
+          onSubmit={(event) => {
+            event.preventDefault();
+            alert("Thank you for subscribing to LOVINA!");
+          }}
+        >
+          <input
+            type="email"
+            required
+            placeholder="YOUR EMAIL ADDRESS"
+            className="w-full bg-transparent px-3 py-4 text-xs tracking-[2px] outline-none"
+          />
+
+          <button className="whitespace-nowrap px-4 text-[10px] tracking-[2px] transition hover:text-[#a58a67]">
+            SUBSCRIBE →
+          </button>
+        </form>
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-[#171614] px-6 py-14 text-center text-white">
-        <h2 className="font-serif text-4xl tracking-[0.2em]">LOVINA</h2>
-        <p className="mt-4 text-[10px] tracking-[0.3em] text-gray-400">
-          ELEGANCE IS AN ATTITUDE
-        </p>
-        <div className="my-8 border-t border-white/20" />
-        <p className="text-[10px] tracking-widest text-gray-400">
+      <footer id="contact" className="bg-[#29251f] px-6 py-16 text-white">
+        <div className="mx-auto grid max-w-[1300px] gap-12 md:grid-cols-3">
+          <div>
+            <h2 className="font-serif text-4xl tracking-[6px]">
+              LOVINA
+            </h2>
+
+            <p className="mt-5 max-w-xs text-xs leading-7 text-[#c1b9ad]">
+              Effortless fashion. Timeless confidence. A little something
+              beautiful for every day.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="mb-5 text-[10px] tracking-[3px]">
+              QUICK LINKS
+            </h3>
+
+            <div className="space-y-4 text-xs text-[#c1b9ad]">
+              <a href="#home" className="block hover:text-white">Home</a>
+              <a href="#shop" className="block hover:text-white">Shop</a>
+              <a href="#about" className="block hover:text-white">About us</a>
+              <a href="#contact" className="block hover:text-white">Contact</a>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="mb-5 text-[10px] tracking-[3px]">
+              CONTACT
+            </h3>
+
+            <p className="text-xs leading-8 text-[#c1b9ad]">
+              Email: hello@lovina.com
+              <br />
+              Instagram: @lovina
+              <br />
+              Sri Lanka
+            </p>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-14 max-w-[1300px] border-t border-white/20 pt-7 text-center text-[9px] tracking-[2px] text-[#b8afa3]">
           © 2026 LOVINA. ALL RIGHTS RESERVED.
-        </p>
+        </div>
       </footer>
 
-      {/* INTRO ANIMATION */}
-      <style jsx global>{`
-        .intro-screen {
-          position: fixed;
-          inset: 0;
-          z-index: 100;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          background: #faf8f4;
-          animation: introDisappear 0.9s ease 2.1s forwards;
-        }
+      {/* ACCOUNT POPUP */}
+      {loginOpen && (
+        <div
+          className="modal-backdrop"
+          onClick={() => {
+            setLoginOpen(false);
+            setLoginMessage("");
+          }}
+        >
+          <div
+            className="relative my-auto w-full max-w-md bg-[#faf9f6] p-8 md:p-12"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              onClick={() => {
+                setLoginOpen(false);
+                setLoginMessage("");
+              }}
+              className="absolute right-5 top-3 text-3xl"
+              aria-label="Close account dialog"
+            >
+              ×
+            </button>
 
-        .intro-brand {
-          font-family: Georgia, serif;
-          font-size: clamp(3rem, 12vw, 7rem);
-          letter-spacing: 0.28em;
-          padding-left: 0.28em;
-          animation: brandAppear 1.4s ease both;
-        }
+            <p className="text-center text-[10px] tracking-[5px] text-[#a58a67]">
+              WELCOME TO LOVINA
+            </p>
 
-        .intro-caption {
-          margin-top: 18px;
-          font-size: 9px;
-          letter-spacing: 0.45em;
-          color: #9b8666;
-          opacity: 0;
-          animation: captionAppear 1s ease 0.7s forwards;
-        }
+            <h2 className="mt-5 text-center font-serif text-4xl">
+              Your Account
+            </h2>
 
-        @keyframes brandAppear {
-          from {
-            opacity: 0;
-            transform: translateY(18px);
-            letter-spacing: 0.5em;
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-            letter-spacing: 0.28em;
-          }
-        }
+            <p className="mt-4 text-center text-xs text-[#777168]">
+              Sign in to enjoy your LOVINA experience.
+            </p>
 
-        @keyframes captionAppear {
-          to {
-            opacity: 1;
-          }
-        }
+            <form onSubmit={handleLogin} className="mt-9 space-y-5">
+              <div>
+                <label className="text-[10px] tracking-[2px]">
+                  EMAIL ADDRESS
+                </label>
 
-        @keyframes introDisappear {
-          to {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-          }
-        }
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="Enter your email"
+                  className="modal-input"
+                  required
+                />
+              </div>
 
-        @media (prefers-reduced-motion: reduce) {
-          .intro-screen,
-          .intro-brand,
-          .intro-caption {
-            animation-duration: 0.01ms;
-          }
-        }
-      `}</style>
+              <div>
+                <label className="text-[10px] tracking-[2px]">
+                  PASSWORD
+                </label>
+
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Enter your password"
+                  className="modal-input"
+                  required
+                />
+              </div>
+
+              <button type="submit" className="dark-button w-full">
+                SIGN IN
+              </button>
+
+              {loginMessage && (
+                <p className="text-center text-xs leading-6 text-[#8a6e4f]">
+                  {loginMessage}
+                </p>
+              )}
+            </form>
+
+            <p className="mt-7 text-center text-[10px] leading-6 text-[#8b8379]">
+              New to LOVINA? Account registration and secure authentication
+              will be connected when the backend is added.
+            </p>
+          </div>
+        </div>
+      )}
+
     </main>
   );
 }
